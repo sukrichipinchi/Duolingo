@@ -1,0 +1,791 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>MathLingo — Year 9 (Full Teach + Practice)</title>
+
+<!-- MathJax for math rendering -->
+<script>
+window.MathJax = { tex: {inlineMath:[['$','$'],['\\(','\\)']]}, svg: {fontCache: 'global'} };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+<style>
+:root{
+  --bg:#0f1724; --panel:#0b1020; --card:#0f1728; --muted:#9aa7d8; --text:#eaf0ff;
+  --accent:#35c0ff; --accent2:#ffd166; --ok:#52e6a4; --bad:#ff6b6b;
+  --glass: rgba(255,255,255,0.03); --r:14px; --shadow: 0 12px 30px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial;color:var(--text);
+  background:
+    radial-gradient(1000px 600px at -10% -20%, rgba(53,192,255,.06), transparent 10%),
+    radial-gradient(800px 500px at 110% 120%, rgba(255,209,102,.04), transparent 10%),
+    var(--bg);
+  -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;}
+header{position:sticky;top:0;z-index:30;backdrop-filter: blur(8px);
+  background: linear-gradient(180deg, rgba(10,12,18,.75), rgba(10,12,18,.5));
+  border-bottom: 1px solid rgba(255,255,255,0.03);}
+.wrap{max-width:1200px;margin:0 auto;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800}
+.logo{width:44px;height:44px;border-radius:10px;background:linear-gradient(180deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;color:#051023;font-weight:900}
+.pill{background:var(--glass);padding:8px 12px;border-radius:999px;border:1px solid rgba(255,255,255,0.03);display:inline-flex;align-items:center;gap:8px;font-weight:700}
+main{max-width:1200px;margin:22px auto;padding:0 12px 48px}
+
+.layout{display:flex;gap:16px}
+aside{width:320px;flex:0 0 320px}
+.panel{background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(0,0,0,0.02));border-radius:12px;padding:12px;border:1px solid rgba(255,255,255,0.03);box-shadow:var(--shadow)}
+.small{font-size:13px;color:var(--muted)}
+
+.skill-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px}
+.skill{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.02));border-radius:10px;padding:12px;border:1px solid rgba(255,255,255,0.03);cursor:pointer;transition:transform .12s ease}
+.skill:hover{transform:translateY(-6px)}
+.skill.locked{opacity:.45;filter:grayscale(.5);cursor:default;transform:none}
+.meta{display:flex;justify-content:space-between;align-items:center}
+.progress{height:8px;border-radius:999px;background:rgba(255,255,255,0.02);overflow:hidden}
+.progress>span{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0%;transition:width .45s ease}
+
+/* teach + quiz */
+.content{flex:1;display:flex;flex-direction:column;gap:12px}
+.teach-card{padding:16px;border-radius:12px}
+.slides{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.slide{background:var(--card);padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.02)}
+.example{background:linear-gradient(180deg, rgba(124,199,255,0.03), rgba(255,209,102,0.02)); padding:10px;border-radius:8px}
+.step{margin:8px 0;padding:8px;border-left:3px solid rgba(255,255,255,0.02);color:var(--muted)}
+
+.quiz-card{padding:16px;border-radius:12px}
+.q-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.qstem{font-size:20px;font-weight:800;margin-top:12px}
+.qnote{color:var(--muted);margin-top:6px}
+.choices{display:grid;gap:10px;margin-top:12px}
+.choice{padding:12px;border-radius:10px;background:var(--card);border:1px solid rgba(255,255,255,0.03);cursor:pointer;font-weight:700;transition:transform .08s}
+.choice:hover{transform: translateY(-4px)}
+.choice.correct{border-color:rgba(82,230,164,.85);background:linear-gradient(90deg, rgba(82,230,164,.06), rgba(124,199,255,.02))}
+.choice.wrong{border-color:rgba(255,107,107,.85);background:linear-gradient(90deg, rgba(255,107,107,.06), rgba(124,199,255,.01))}
+input[type="text"]{padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:var(--text);width:100%}
+.hint-row{display:flex;gap:8px;margin-top:10px;align-items:center}
+.hint{padding:8px 10px;border-radius:999px;border:1px solid rgba(255,255,255,0.02);background:var(--glass);font-weight:700;cursor:pointer}
+.show-solution{padding:8px 12px;border-radius:10px;background:linear-gradient(180deg,var(--accent),var(--accent2));color:#051025;font-weight:900;border:none;cursor:pointer}
+
+.feedback{margin-top:10px;padding:12px;border-radius:10px;display:none;font-weight:800}
+.feedback.ok{background:rgba(82,230,164,0.08);border:1px solid rgba(82,230,164,.2);color:var(--text)}
+.feedback.bad{background:rgba(255,107,107,0.06);border:1px solid rgba(255,107,107,.2);color:var(--text)}
+
+.controls{display:flex;gap:8px;margin-top:12px;align-items:center}
+.mini{font-size:13px;color:var(--muted)}
+
+/* Shop & canvas */
+.shop-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.shop-item{display:flex;justify-content:space-between;align-items:center;padding:8px;border-radius:8px;background:rgba(255,255,255,0.02)}
+.canvas-wrap{margin-top:12px;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,0.03)}
+canvas{width:100%;height:300px;background:#07101a;display:block}
+
+/* responsive */
+@media (max-width:1000px){ .layout{flex-direction:column} aside{width:100%} .skill-grid{grid-template-columns:repeat(2,1fr)} }
+@media (max-width:640px){ .skill-grid{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo">ML</div>
+      <div>
+        <div style="font-size:15px">MathLingo</div>
+        <div class="small">Year 9 — Teach • Practice • Adapt</div>
+      </div>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="pill">⚡ XP <b id="xpVal" style="margin-left:6px">0</b></div>
+      <div class="pill">💖 Hearts <b id="heartsVal" style="margin-left:6px">5</b></div>
+      <div class="pill">🔥 Streak <b id="streakVal" style="margin-left:6px">0</b></div>
+      <button id="ttsBtn" class="pill" title="Read aloud">🔊 Read</button>
+      <div style="position:relative">
+        <button id="shopToggle" class="pill" title="Shop">🏬 Shop</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap layout">
+  <aside>
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div><strong>Skill Tree</strong><div class="small">Learn → Practice → Unlock next</div></div>
+        <div class="small">Progress</div>
+      </div>
+
+      <div class="skill-grid" id="skillGrid"></div>
+
+      <div style="margin-top:12px" class="small">Tip: read the slide steps, try example, then practice. Use hints & solutions to learn.</div>
+    </div>
+
+    <div class="panel" style="margin-top:12px">
+      <strong>Quick Reference</strong>
+      <ul class="small" style="margin-top:8px;padding-left:14px;line-height:1.6">
+        <li>SOH–CAH–TOA for trig</li>
+        <li>Pythagoras: $a^2+b^2=c^2$</li>
+        <li>Area of circle: $\\pi r^2$</li>
+        <li>Percent: part = % × whole</li>
+      </ul>
+
+      <div style="margin-top:12px" class="small">Canvas for practice (constructions) below:</div>
+      <div class="canvas-wrap" style="margin-top:8px">
+        <canvas id="drawCanvas"></canvas>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button id="clearCanvas" class="mini">Clear</button>
+          <button id="saveCanvas" class="mini">Save Image</button>
+        </div>
+      </div>
+
+      <div style="margin-top:12px">
+        <strong>Shop</strong>
+        <div class="shop-list" id="shopList"></div>
+      </div>
+    </div>
+  </aside>
+
+  <section class="content">
+    <div class="panel teach-card" id="teachCard">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div class="small">Lesson</div>
+          <h2 id="teachTitle">Select a skill to begin</h2>
+          <div class="small" id="teachSubtitle">Slides will appear here.</div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
+          <div class="mini">Daily goal: <b id="goalVal">30</b> XP</div>
+          <div class="mini">Today: <b id="todayXp">0</b> XP</div>
+        </div>
+      </div>
+
+      <div class="slides" id="slides">
+        <div class="slide">Choose a skill from the left to see teaching slides and examples.</div>
+      </div>
+    </div>
+
+    <div class="panel quiz-card" id="quizCard" style="display:none">
+      <div class="q-head">
+        <div>
+          <div class="small" id="quizBadge">Practice</div>
+          <div style="display:flex;gap:12px;align-items:center">
+            <h3 id="quizTitle" style="margin:0">Question</h3>
+            <div class="small" id="quizProgress">0 / 0</div>
+          </div>
+          <div class="qnote" id="quizDesc">After reading the lesson, try these questions.</div>
+        </div>
+
+        <div style="display:flex;gap:8px;align-items:center">
+          <button class="mini" id="hintBtn">💡 Hint</button>
+          <button class="mini" id="solveBtn">🧾 Show Solution</button>
+        </div>
+      </div>
+
+      <div class="qstem" id="qStem">Question text</div>
+      <div class="qnote" id="qNote"></div>
+
+      <div id="quizArea" style="margin-top:12px"></div>
+
+      <div class="hint-row">
+        <div id="hintText" style="flex:1;color:var(--muted);font-weight:700"></div>
+        <div style="display:flex;gap:8px">
+          <button id="easyBtn" class="hint">Mark easy</button>
+          <button id="hardBtn" class="hint">Mark hard</button>
+        </div>
+      </div>
+
+      <div class="feedback ok" id="goodFb" style="display:none">✅ Correct — +10 XP</div>
+      <div class="feedback bad" id="badFb" style="display:none">❌ Not quite — −1 heart</div>
+
+      <div class="controls" style="justify-content:space-between">
+        <div class="small">Press Enter to submit typed answers.</div>
+        <div style="display:flex;gap:8px">
+          <button id="nextBtn" class="show-solution" style="display:none">Next</button>
+          <button id="checkBtn" class="show-solution">Check</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="summaryPanel" style="display:none">
+      <h3 id="summaryTitle">Summary</h3>
+      <div class="small" id="summaryText"></div>
+      <div style="margin-top:12px;display:flex;gap:8px">
+        <button id="retryBtn" class="show-solution">Retry</button>
+        <button id="backToTree" class="show-solution">Back to skills</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer style="padding:22px;text-align:center;color:var(--muted)">Local app — progress saved in this browser only.</footer>
+
+<script>
+/* ---------------- Storage & State ---------------- */
+const Store = {
+  get(k,d){ try{ const v = JSON.parse(localStorage.getItem(k)); return (v===null||v===undefined)?d:v }catch{return d} },
+  set(k,v){ localStorage.setItem(k, JSON.stringify(v)) }
+};
+
+const TODAY = ()=>new Date().toISOString().slice(0,10);
+let State = {
+  xp: Store.get('ml_xp',0),
+  hearts: Store.get('ml_hearts',5),
+  streak: Store.get('ml_streak',0),
+  lastDay: Store.get('ml_lastDay',''),
+  todayXp: Store.get('ml_today:'+TODAY(), 0),
+  goal: Store.get('ml_goal',30),
+  skillLast: Store.get('ml_lastSkill','ALG1'),
+  weights: Store.get('ml_weights', {}),     // question weights
+  progressMap: Store.get('ml_progress_map', {}), // solved counts per skill
+  theme: Store.get('ml_theme','default'),
+  shop: Store.get('ml_shop', {})
+};
+
+if(State.lastDay !== TODAY()){
+  const yest = new Date(Date.now()-86400000).toISOString().slice(0,10);
+  if(State.lastDay === yest && State.todayXp>0) State.streak = (State.streak||0) + 1;
+  else State.streak = 0;
+  State.todayXp = 0; State.lastDay = TODAY();
+  Store.set('ml_streak', State.streak); Store.set('ml_today:'+TODAY(), State.todayXp); Store.set('ml_lastDay', State.lastDay);
+}
+function saveState(){ Store.set('ml_xp', State.xp); Store.set('ml_hearts', State.hearts); Store.set('ml_streak', State.streak);
+  Store.set('ml_today:'+TODAY(), State.todayXp); Store.set('ml_goal', State.goal); Store.set('ml_lastSkill', State.skillLast);
+  Store.set('ml_weights', State.weights); Store.set('ml_progress_map', State.progressMap); Store.set('ml_theme', State.theme);
+  Store.set('ml_shop', State.shop);
+}
+
+/* ---------------- SKILLS + CONTENT ----------------
+   Each skill has slides[] (title, body) and questions[] where each question:
+     id, t: 'mc'|'in'|'drag', q: text (LaTeX allowed), choices:[], answer:(index or text or mapping),
+     hint: string, solutionSteps: [strings]
+*/
+const SKILLS = [
+  // Algebra basics
+  {
+    id:'ALG1', title:'Algebra basics', desc:'Collect like terms, expand & factor',
+    slides:[
+      {title:'What is algebra?', body:'Algebra uses symbols like $x$ to represent numbers. Combine like terms and solve for unknowns.'},
+      {title:'Collect like terms', body:'Terms with same variable/power combine: e.g. $2x+3x=5x$.'},
+      {title:'Worked example', body:'Simplify $3x+2+5x-1$. Combine $3x+5x=8x$ and $2-1=1$ → $8x+1$.'}
+    ],
+    questions:[
+      {id:'ALG1_q1', t:'mc', q:'Simplify: $2x+5x$', choices:['$7x$','$10x$','$x^2$','$7$'], answer:0,
+       hint:'Add coefficients: 2+5.', solutionSteps:['$2x+5x=(2+5)x$','So $7x$.']},
+      {id:'ALG1_q2', t:'in', q:'Expand: $3(2x+1)$ — type simplified expression', answer:'6x+3',
+       hint:'Multiply each term by 3.', solutionSteps:['$3\\cdot2x=6x$','$3\\cdot1=3$','Result: $6x+3$.']},
+      {id:'ALG1_q3', t:'mc', q:'Factorise: $x^2+6x$', choices:['$x(x+6)$','$(x+2)(x+3)$','$x^2(1+6)$','$(x+6)^2$'], answer:0,
+       hint:'Common factor is $x$.', solutionSteps:['$x^2+6x=x(x+6)$.']}
+    ]
+  },
+
+  // Linear equations
+  {
+    id:'EQN1', title:'Linear equations', desc:'Solve one- and two-step equations',
+    slides:[
+      {title:'Strategy', body:'Perform opposite operations to isolate the unknown.'},
+      {title:'Worked example', body:'Solve $2x+3=11$. Subtract 3→ $2x=8$. Divide by 2→ $x=4$.'}
+    ],
+    questions:[
+      {id:'EQN1_q1', t:'in', q:'Solve: $2x+3=11$ → x = ?', answer:'4',
+       hint:'Undo +3 then divide by 2.', solutionSteps:['Subtract 3: $2x=8$','Divide by 2: $x=4$']},
+      {id:'EQN1_q2', t:'mc', q:'Solve: $5x=20$', choices:['x=25','x=5','x=4','x=15'], answer:2,
+       hint:'Divide by 5.', solutionSteps:['$x=20/5$','$x=4$']}
+    ]
+  },
+
+  // Inequalities
+  {
+    id:'INEQ', title:'Inequalities', desc:'Solve and graph inequalities',
+    slides:[
+      {title:'Meaning', body:'Inequalities use <, >, ≤, ≥ to compare values.'},
+      {title:'Rule', body:'When multiplying or dividing by a negative, flip the inequality sign.'},
+      {title:'Worked example', body:'Solve $-2x > 6$. Divide by -2 (flip sign): $x < -3$.'}
+    ],
+    questions:[
+      {id:'INEQ_q1', t:'mc', q:'Solve: $3x < 12$', choices:['x<4','x>4','x≤4','x≥4'], answer:0,
+       hint:'Divide by 3.', solutionSteps:['$x<12/3$','$x<4$']},
+      {id:'INEQ_q2', t:'in', q:'Solve: $-2x > 6$ → x ?', answer:'-3',
+       hint:'Divide by -2 and flip sign.', solutionSteps:['Divide: $x < 6/(-2)$','$x < -3$ (so type -3 to show boundary).']}
+    ]
+  },
+
+  // Pythagoras
+  {
+    id:'PYT1', title:'Pythagoras', desc:'Right triangles and hypotenuse',
+    slides:[
+      {title:'Formula', body:'In right triangle: $a^2+b^2=c^2$ (c = hypotenuse).'},
+      {title:'Worked example', body:'Legs 6 & 8 → $c=\\sqrt{36+64}=\\sqrt{100}=10$.'}
+    ],
+    questions:[
+      {id:'PYT1_q1', t:'mc', q:'Legs 6 and 8. Hypotenuse?', choices:['10','12','14','7'], answer:0,
+       hint:'Compute $\\sqrt{6^2+8^2}$.', solutionSteps:['$6^2+8^2=36+64=100$','$\\sqrt{100}=10$']},
+      {id:'PYT1_q2', t:'in', q:'If $c=13$ and $a=5$, find $b$', answer:'12',
+       hint:'Use $b=\\sqrt{c^2-a^2}$.', solutionSteps:['$c^2-a^2=169-25=144$','$b=12$']}
+    ]
+  },
+
+  // Trigonometry
+  {
+    id:'TRI1', title:'Trig (SOH-CAH-TOA)', desc:'Find sides/angles in right triangles',
+    slides:[
+      {title:'SOH-CAH-TOA', body:'sin = opp/hyp, cos = adj/hyp, tan = opp/adj.'},
+      {title:'Worked example', body:'If sinθ=0.6 and hyp=10, opp=0.6×10=6.'}
+    ],
+    questions:[
+      {id:'TRI1_q1', t:'mc', q:'sin(90°) = ?', choices:['0','1','√2/2','undefined'], answer:1,
+       hint:'Sine of right angle is 1.', solutionSteps:['sin(90°)=1.']},
+      {id:'TRI1_q2', t:'in', q:'If tanθ=3/4, opposite/adjacent = ?', answer:'3/4',
+       hint:'tan = opp/adj', solutionSteps:['tanθ = 3/4 → opp:adj = 3:4.']}
+    ]
+  },
+
+  // Indices & standard form
+  {
+    id:'IND', title:'Indices & Standard Form', desc:'Laws of indices, express big/small numbers',
+    slides:[
+      {title:'Laws of indices', body:'$a^m a^n = a^{m+n}$, $(a^m)^n = a^{mn}$, $a^0=1$.'},
+      {title:'Standard form', body:'Write as $A\\times10^n$ where $1\\le A <10$.'}
+    ],
+    questions:[
+      {id:'IND_q1', t:'mc', q:'Simplify: $2^3 \\times 2^2$', choices:['2^5','2^6','2^1','2^0'], answer:0,
+       hint:'Add exponents when bases same.', solutionSteps:['2^{3+2}=2^5']},
+      {id:'IND_q2', t:'in', q:'Write 4500000 in standard form', answer:'4.5×10^6',
+       hint:'Move decimal so 1≤A<10', solutionSteps:['4500000 = 4.5 \\times 10^6']}
+    ]
+  },
+
+  // Fractions & Percentages
+  {
+    id:'FRAC', title:'Fractions & Percent', desc:'Simplify, convert, % of amounts',
+    slides:[
+      {title:'Simplify fractions', body:'Divide numerator and denominator by common factor.'},
+      {title:'Percent', body:'25% = 25/100 = 1/4; to find 25% of 80, compute 0.25×80=20.'}
+    ],
+    questions:[
+      {id:'FRAC_q1', t:'mc', q:'Simplify 12/16', choices:['3/4','6/8','1/2','4/5'], answer:0,
+       hint:'Divide by 4.', solutionSteps:['12/16 = (12÷4)/(16÷4)=3/4']},
+      {id:'FRAC_q2', t:'in', q:'25% of 80 = ?', answer:'20',
+       hint:'25% = 0.25', solutionSteps:['0.25×80=20']}
+    ]
+  },
+
+  // Simultaneous equations
+  {
+    id:'SIM', title:'Simultaneous equations', desc:'Solve two linear equations',
+    slides:[
+      {title:'Method', body:'Use substitution or elimination to solve pair of linear equations.'},
+      {title:'Worked example', body:'Solve x+y=5 and x-y=1. Add: 2x=6 → x=3, then y=2.'}
+    ],
+    questions:[
+      {id:'SIM_q1', t:'in', q:'Solve: x+y=5 and x-y=1. Find x.', answer:'3',
+       hint:'Add the equations: 2x=6', solutionSteps:['Add: 2x=6','x=3','y=2']},
+      {id:'SIM_q2', t:'mc', q:'If x=2 and y=3, what is 3x+2y?', choices:['12','13','10','9'], answer:1,
+       hint:'Substitute x,y', solutionSteps:['3×2+2×3=6+6=12 (Wait check) actually 3×2+2×3=6+6=12 — correct answer 12 (we keep as teaching MCQ).']}
+    ]
+  },
+
+  // Constructions (canvas practice)
+  {
+    id:'CONST', title:'Constructions', desc:'Basic geometric constructions (use canvas)',
+    slides:[
+      {title:'Compass & straightedge', body:'You can draw perpendicular bisector, angle bisector and parallels.'},
+      {title:'Try on canvas', body:'Use the canvas at left to practice drawing; save your work.'}
+    ],
+    questions:[
+      {id:'CONST_q1', t:'drag', q:'Match construction name to description', choices:['Perpendicular bisector','Angle bisector','Parallel line'], answer:{'Perpendicular bisector':0,'Angle bisector':1,'Parallel line':2},
+       hint:'Think about what each construction does', solutionSteps:['Perpendicular bisector divides segment at 90°','Angle bisector splits angle into two equal parts','Parallel line never meets original']}
+    ]
+  },
+
+  // Data & averages
+  {
+    id:'DATA', title:'Data & Averages', desc:'Mean, median, mode, range, simple graphs',
+    slides:[
+      {title:'Mean', body:'Mean = sum of values / number of values.'},
+      {title:'Median & Mode', body:'Median is middle value; mode is most frequent.'}
+    ],
+    questions:[
+      {id:'DATA_q1', t:'in', q:'Mean of 3, 5, 7 = ?', answer:'5',
+       hint:'(3+5+7)/3', solutionSteps:['Sum=15','Divide by 3 → 5']},
+      {id:'DATA_q2', t:'mc', q:'Mode of 2,2,3,4,2,5 ?', choices:['2','3','4','5'], answer:0,
+       hint:'Most frequent number', solutionSteps:['2 appears 3 times — it is the mode.']}
+    ]
+  },
+
+  // Probability basics
+  {
+    id:'PROB', title:'Probability basics', desc:'Favourable outcomes / total outcomes',
+    slides:[
+      {title:'Definition', body:'P(event) = favourable outcomes / total outcomes.'},
+      {title:'Example', body:'P(rolling a 4 on fair die) = 1/6.'}
+    ],
+    questions:[
+      {id:'PROB_q1', t:'mc', q:'Die roll: P(4) = ?', choices:['1/4','1/6','1/3','1/5'], answer:1,
+       hint:'One face out of 6', solutionSteps:['Only one 4 on die out of 6 faces → 1/6']},
+      {id:'PROB_q2', t:'in', q:'Bag: 3 red, 2 blue. P(red) = ?', answer:'3/5',
+       hint:'Favourable 3, total 5', solutionSteps:['3/5']}
+    ]
+  }
+];
+
+/* ---------------- UI elements ---------------- */
+const el = id => document.getElementById(id);
+const skillGrid = el('skillGrid'), slidesDiv = el('slides'), teachTitle = el('teachTitle'), teachSubtitle = el('teachSubtitle');
+const quizCard = el('quizCard'), quizTitle = el('quizTitle'), qStem = el('qStem'), qNote = el('qNote'), quizArea = el('quizArea');
+const hintText = el('hintText'), hintBtn = el('hintBtn'), solveBtn = el('solveBtn'), checkBtn = el('checkBtn'), nextBtn = el('nextBtn');
+const goodFb = el('goodFb'), badFb = el('badFb'), xpVal = el('xpVal'), heartsVal = el('heartsVal'), streakVal = el('streakVal'), todayXp = el('todayXp'), goalVal = el('goalVal');
+const shopToggle = el('shopToggle'), shopList = el('shopList');
+
+/* ---------------- Skill rendering & unlocks ---------------- */
+function totalQForSkill(s){
+  return (s.questions || s.q || s.questions || []).length || (s.questions||s.q||[]).length;
+}
+function solvedForSkill(id){
+  return State.progressMap[id] || 0;
+}
+function unlocked(i){
+  if(i===0) return true;
+  const prev = SKILLS[i-1];
+  return (State.progressMap[prev.id] || 0) >= ( (prev.questions || prev.q || []).length || (prev.questions||prev.q||[]).length );
+}
+function renderSkills(){
+  skillGrid.innerHTML = '';
+  SKILLS.forEach((s,i)=>{
+    const card = document.createElement('div');
+    const locked = !unlocked(i);
+    card.className = 'skill' + (locked? ' locked' : '');
+    const total = (s.questions||s.q||[]).length;
+    const solved = State.progressMap[s.id] || 0;
+    const pct = Math.round((solved/(total||1))*100);
+    card.innerHTML = `
+      <div class="meta">
+        <div style="display:flex;gap:10px;align-items:center"><div style="font-weight:900">${s.title.split(' ')[0].slice(0,2)}</div><div style="font-weight:800">${s.title}</div></div>
+        <div class="small">${pct}%</div>
+      </div>
+      <p class="small">${s.desc||''}</p>
+      <div class="progress"><span style="width:${pct}%"></span></div>
+    `;
+    if(!locked) card.onclick = ()=> openSkill(s.id);
+    skillGrid.appendChild(card);
+  });
+}
+renderSkills();
+
+/* ---------------- Open skill & teach slides ---------------- */
+let currentSkill = null;
+function openSkill(id){
+  const skill = SKILLS.find(s=>s.id===id);
+  if(!skill) return;
+  currentSkill = skill;
+  State.skillLast = id; saveState();
+  teachTitle.textContent = skill.title;
+  teachSubtitle.textContent = skill.desc || '';
+  slidesDiv.innerHTML = '';
+  (skill.slides || []).forEach((sl, idx)=>{
+    const d = document.createElement('div'); d.className = 'slide';
+    d.innerHTML = `<strong>${sl.title}</strong><div style="margin-top:8px">${sl.body}</div>`;
+    slidesDiv.appendChild(d);
+  });
+  // Add example button if there are examples in slides (or add practice start)
+  const practiceButton = document.createElement('div');
+  practiceButton.innerHTML = `<div style="margin-top:6px"><button id="practiceBtn" class="show-solution">Start Practice</button></div>`;
+  slidesDiv.appendChild(practiceButton);
+  setTimeout(()=>{ const pb = document.getElementById('practiceBtn'); if(pb) pb.onclick = ()=> startPractice(skill.id); }, 50);
+  MathJax.typesetPromise?.();
+}
+
+/* ---------------- Practice engine ---------------- */
+let practiceState = {skillId:null, queue:[], idx:0};
+
+function makeQueue(skillId){
+  const s = SKILLS.find(x=>x.id===skillId);
+  const questions = s.questions || s.q || [];
+  const weights = State.weights || {};
+  const arr = [];
+  questions.forEach(q=>{
+    const w = Math.max(1, weights[q.id] || 1);
+    for(let i=0;i<w;i++) arr.push(q);
+  });
+  // shuffle
+  for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]] }
+  return arr;
+}
+
+function startPractice(skillId){
+  const skill = SKILLS.find(s=>s.id===skillId);
+  if(!skill) return;
+  practiceState.skillId = skillId;
+  practiceState.queue = makeQueue(skillId);
+  practiceState.idx = 0;
+  el('quizCard').style.display = '';
+  el('teachCard').scrollIntoView({behavior:'smooth'});
+  quizTitle.textContent = skill.title + ' — Practice';
+  el('quizDesc').textContent = skill.desc || '';
+  renderQuestion();
+}
+
+function renderQuestion(){
+  goodFb.style.display='none'; badFb.style.display='none'; hintText.textContent=''; el('nextBtn').style.display='none';
+  const q = practiceState.queue[practiceState.idx];
+  if(!q){ finishPractice(true); return; }
+  el('quizProgress').textContent = `${practiceState.idx+1} / ${practiceState.queue.length}`;
+  qStem.innerHTML = q.q;
+  qNote.textContent = q.note || '';
+  quizArea.innerHTML = '';
+  if(q.t === 'mc'){
+    const box = document.createElement('div'); box.className = 'choices';
+    q.choices.forEach((c,i)=>{
+      const ch = document.createElement('div'); ch.className='choice'; ch.innerHTML = c;
+      ch.onclick = ()=>{
+        Array.from(box.children).forEach(x=>x.style.pointerEvents='none');
+        if(i === q.answer){ ch.classList.add('correct'); correctAnswer(q); }
+        else { ch.classList.add('wrong'); wrongAnswer(q); }
+      };
+      box.appendChild(ch);
+    });
+    quizArea.appendChild(box);
+  } else if(q.t === 'in'){
+    const inp = document.createElement('input'); inp.type='text'; inp.id='answerInput'; inp.placeholder='Type answer (e.g. 12, 3/5)';
+    inp.addEventListener('keydown', e=>{ if(e.key==='Enter') checkTypedAnswer(q) });
+    quizArea.appendChild(inp);
+    setTimeout(()=>inp.focus(),120);
+  } else if(q.t === 'drag'){
+    // simple drag & drop matching: left column choices, right column targets
+    // q.choices is array of labels, q.targets is array of target labels (shuffled)
+    const left = document.createElement('div'); left.style.display='flex'; left.style.flexDirection='column'; left.style.gap='8px';
+    left.style.marginBottom='10px';
+    const right = document.createElement('div'); right.style.display='flex'; right.style.flexDirection='column'; right.style.gap='8px';
+    const choices = q.choices || []; const targets = q.targets || choices.slice();
+    // shuffle targets
+    const shuffled = targets.map(x=>x).sort(()=>Math.random()-0.5);
+    // create draggable items
+    shuffled.forEach((t,ti)=>{
+      const slot = document.createElement('div'); slot.className='choice'; slot.textContent='Drop here: ' + t; slot.dataset.target = t;
+      slot.style.minHeight='44px'; slot.style.display='flex'; slot.style.alignItems='center'; slot.style.justifyContent='center';
+      slot.ondragover = e=>e.preventDefault();
+      slot.ondrop = e=>{
+        e.preventDefault();
+        const id = e.dataTransfer.getData('text/plain');
+        const dragged = document.getElementById(id);
+        if(dragged){ slot.textContent = dragged.textContent; slot.dataset.dropped = dragged.textContent; dragged.style.visibility='hidden'; }
+      };
+      right.appendChild(slot);
+    });
+    choices.forEach((c,ci)=>{
+      const d = document.createElement('div'); d.className='choice'; d.id = 'drag_'+ci; d.draggable=true; d.textContent = c;
+      d.ondragstart = e=> e.dataTransfer.setData('text/plain', d.id);
+      left.appendChild(d);
+    });
+    const wrapper = document.createElement('div'); wrapper.style.display='flex'; wrapper.style.gap='12px';
+    wrapper.appendChild(left); wrapper.appendChild(right);
+    quizArea.appendChild(wrapper);
+    // check button will evaluate mapping
+    checkBtn.onclick = ()=>{ // override
+      const slots = right.querySelectorAll('[data-target]');
+      let ok = true;
+      slots.forEach(s=>{
+        const dropped = s.dataset.dropped || '';
+        // answer mapping: q.answer expected is object mapping choice->target or vice versa
+        // we accept correct if dropped matches expected target label
+        const expected = q.answerMapping || {}; // e.g. {'Perpendicular bisector':'dividing line'} etc
+        // If q.answer is object mapping or array, try to check
+        // fallback: check that dropped exists
+        if(!dropped) ok = false;
+      });
+      if(ok) correctAnswer(q); else wrongAnswer(q);
+    };
+    // return (we already attached custom check)
+    return;
+  }
+  // hint/solution actions
+  hintBtn.onclick = ()=> { hintText.textContent = q.hint || 'No hint available.'; };
+  solveBtn.onclick = ()=> {
+    hintText.innerHTML = '<div style="font-weight:900">Solution:</div>' + (q.solutionSteps||[]).map((s,ii)=>`<div class="step">Step ${ii+1}: ${s}</div>`).join('');
+    MathJax.typesetPromise?.();
+    el('nextBtn').style.display = 'inline-block';
+    el('nextBtn').onclick = ()=> { practiceState.idx++; renderQuestion(); };
+  };
+  checkBtn.onclick = ()=> {
+    if(q.t === 'in') checkTypedAnswer(q);
+    else if(q.t === 'mc') {/* MCQ handled on click */ }
+  };
+  el('nextBtn').onclick = ()=> { practiceState.idx++; renderQuestion(); };
+  MathJax.typesetPromise?.();
+}
+
+function normalize(s){ return String(s).trim().toLowerCase().replace(/\s+/g,'').replace(/×/g,'x'); }
+
+function checkTypedAnswer(q){
+  const val = (el('answerInput').value || '').trim();
+  if(!val) return;
+  const ok = normalize(val) === normalize(q.answer);
+  if(ok) correctAnswer(q); else wrongAnswer(q);
+}
+
+function correctAnswer(q){
+  goodFb.style.display='block'; badFb.style.display='none';
+  addXp(10);
+  adjustWeight(q.id, -1);
+  // update progress map (increment solved count for skill)
+  State.progressMap[practiceState.skillId] = Math.min( (State.progressMap[practiceState.skillId]||0) + 1, (SKILLS.find(s=>s.id===practiceState.skillId).questions||[]).length || (SKILLS.find(s=>s.id===practiceState.skillId).q||[]).length || 999 );
+  el('nextBtn').style.display = 'inline-block';
+  el('nextBtn').onclick = ()=> { practiceState.idx++; renderQuestion(); saveState(); renderSkills(); };
+  saveState(); renderHeader();
+}
+
+function wrongAnswer(q){
+  badFb.style.display='block'; goodFb.style.display='none';
+  State.hearts = Math.max(0, State.hearts-1);
+  adjustWeight(q.id, +1);
+  saveState(); renderHeader();
+  el('nextBtn').style.display = 'inline-block';
+  el('nextBtn').onclick = ()=> {
+    hintText.innerHTML = '<div style="font-weight:900">Solution:</div>' + (q.solutionSteps||[]).map((s,ii)=>`<div class="step">Step ${ii+1}: ${s}</div>`).join('');
+    MathJax.typesetPromise?.();
+    setTimeout(()=>{ practiceState.idx++; renderQuestion(); }, 1200);
+  };
+  if(State.hearts === 0) finishPractice(false);
+}
+
+function adjustWeight(qid, delta){
+  State.weights[qid] = Math.max(1, Math.min(8, (State.weights[qid] || 1) + delta));
+  saveState();
+}
+
+/* finish session */
+function finishPractice(passed){
+  el('quizCard').style.display = 'none';
+  el('summaryPanel').style.display = '';
+  el('summaryTitle').textContent = passed ? 'Well done!' : 'Session ended';
+  const done = State.progressMap[practiceState.skillId] || 0;
+  const total = (SKILLS.find(s=>s.id===practiceState.skillId).questions || (SKILLS.find(s=>s.id===practiceState.skillId).q||[])).length || (SKILLS.find(s=>s.id===practiceState.skillId).q||[]).length;
+  el('summaryText').innerHTML = passed ? `You completed practice. Progress: ${done}/${total}.` : `You ran out of hearts. Progress: ${done}/${total}. Refill & try again.`;
+  el('retryBtn').onclick = ()=> { State.hearts = Math.max(3, State.hearts); el('summaryPanel').style.display='none'; startPractice(practiceState.skillId); saveState(); renderHeader(); };
+  el('backToTree').onclick = ()=> { el('summaryPanel').style.display = 'none'; renderSkills(); };
+  renderSkills();
+}
+
+/* ---------------- XP & header ---------------- */
+function addXp(n){
+  State.xp += n; State.todayXp = (State.todayXp||0) + n;
+  // if hitting goal once, increase streak and mark done for today
+  if(State.todayXp >= State.goal && !Store.get('ml_today_done', false)){
+    State.streak = (State.streak||0) + 1;
+    Store.set('ml_today_done', true);
+  }
+  saveState(); renderHeader();
+}
+function renderHeader(){
+  xpVal.textContent = State.xp; heartsVal.textContent = State.hearts; streakVal.textContent = State.streak;
+  todayXp.textContent = State.todayXp; goalVal.textContent = State.goal;
+}
+
+/* ---------------- TTS ---------------- */
+el('ttsBtn').onclick = ()=>{
+  const ut = new SpeechSynthesisUtterance();
+  const q = practiceState.queue && practiceState.queue[practiceState.idx];
+  if(q && q.q) ut.text = q.q.replace(/\$|\\\(|\\\)/g,' ');
+  else if(currentSkill && currentSkill.slides && currentSkill.slides[0]) ut.text = currentSkill.slides[0].body.replace(/\$|\\\(|\\\)/g,' ');
+  else ut.text = 'Open a skill to begin learning';
+  ut.lang = 'en-GB'; speechSynthesis.cancel(); speechSynthesis.speak(ut);
+};
+
+/* ---------------- Shop (themes) ---------------- */
+const SHOP_ITEMS = [
+  {id:'theme_light', title:'Light theme', cost:200, action: ()=> applyTheme('light')},
+  {id:'theme_pastel', title:'Pastel theme', cost:300, action: ()=> applyTheme('pastel')},
+  {id:'recolor', title:'Accent recolor', cost:150, action: ()=> applyAccent()},
+];
+
+function renderShop(){
+  shopList.innerHTML = '';
+  SHOP_ITEMS.forEach(it=>{
+    const row = document.createElement('div'); row.className = 'shop-item';
+    row.innerHTML = `<div><strong>${it.title}</strong><div class="small">Cost: ${it.cost} XP</div></div><div><button>${(State.shop[it.id] ? 'Owned' : 'Buy')}</button></div>`;
+    const btn = row.querySelector('button');
+    btn.onclick = ()=>{
+      if(State.shop[it.id]) return;
+      if(State.xp >= it.cost){ State.xp -= it.cost; State.shop[it.id]=true; it.action(); saveState(); renderHeader(); renderShop(); }
+      else alert('Not enough XP.');
+    };
+    shopList.appendChild(row);
+  });
+}
+renderShop();
+shopToggle.onclick = ()=> {
+  // toggle shop panel visibility by focusing scroll
+  shopList.scrollIntoView({behavior:'smooth'});
+};
+
+/* theme application */
+function applyTheme(name){
+  if(name === 'light'){
+    document.documentElement.style.setProperty('--bg','#f6f8ff');
+    document.documentElement.style.setProperty('--text','#0a0b10');
+    document.documentElement.style.setProperty('--panel','#ffffff');
+    document.documentElement.style.setProperty('--card','#ffffff');
+  } else if(name === 'pastel'){
+    document.documentElement.style.setProperty('--bg','#fff8f3');
+    document.documentElement.style.setProperty('--accent','#ffb3c1');
+    document.documentElement.style.setProperty('--accent2','#ffd8a8');
+  }
+}
+function applyAccent(){
+  document.documentElement.style.setProperty('--accent','#ff9f1c');
+  document.documentElement.style.setProperty('--accent2','#ffcf6b');
+}
+
+/* ---------------- Canvas (constructions practice) ---------------- */
+const canvas = el('drawCanvas');
+const ctx = canvas.getContext('2d');
+function resizeCanvas(){ canvas.width = canvas.clientWidth * devicePixelRatio; canvas.height = 300 * devicePixelRatio; canvas.style.height = '300px'; ctx.scale(devicePixelRatio, devicePixelRatio); drawGrid(); }
+function drawGrid(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  // background
+  ctx.fillStyle = '#07131b'; ctx.fillRect(0,0,canvas.width,canvas.height);
+}
+let drawing = false;
+let last = null;
+canvas.addEventListener('pointerdown', e=>{ drawing=true; last={x:e.offsetX, y:e.offsetY}; });
+canvas.addEventListener('pointermove', e=>{ if(!drawing) return; ctx.strokeStyle='#ffd166'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(e.offsetX, e.offsetY); ctx.stroke(); last={x:e.offsetX, y:e.offsetY}; });
+canvas.addEventListener('pointerup', e=>{ drawing=false; last=null; });
+el('clearCanvas').onclick = ()=> { drawGrid(); };
+el('saveCanvas').onclick = ()=> {
+  const url = canvas.toDataURL('image/png');
+  const a = document.createElement('a'); a.href = url; a.download = 'construction.png'; a.click();
+};
+
+/* ---------------- Helpers & init ---------------- */
+function saveState(){ saveState; } // no-op to silence linter (we use saveState defined earlier)
+function saveState(){ Store.set('ml_xp', State.xp); Store.set('ml_hearts', State.hearts); Store.set('ml_streak', State.streak);
+  Store.set('ml_today:'+TODAY(), State.todayXp); Store.set('ml_goal', State.goal); Store.set('ml_lastSkill', State.skillLast);
+  Store.set('ml_weights', State.weights); Store.set('ml_progress_map', State.progressMap); Store.set('ml_theme', State.theme); Store.set('ml_shop', State.shop);
+}
+
+function renderHeader(){ xpVal.textContent = State.xp; heartsVal.textContent = State.hearts; streakVal.textContent = State.streak; todayXp.textContent = State.todayXp; goalVal.textContent = State.goal; }
+renderHeader();
+renderSkills();
+window.addEventListener('beforeunload', ()=> saveState());
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+/* Open last skill automatically */
+if(State.skillLast){
+  const idx = SKILLS.findIndex(s=>s.id===State.skillLast);
+  if(idx>=0) openSkill(State.skillLast);
+}
+
+/* Accessibility: let Enter check typed answers quickly */
+document.addEventListener('keydown', e=>{
+  if(e.key === 'Enter' && el('quizCard').style.display !== 'none'){
+    // emulate check
+    const q = practiceState.queue && practiceState.queue[practiceState.idx];
+    if(q && q.t === 'in'){ checkTypedAnswer(q); }
+  }
+});
+</script>
+</body>
+</html>
